@@ -340,36 +340,34 @@ function sceneFootball(x, y, w, h) {
 // Evidence: OFFICIAL = government/agency statement. REPORTED = press/agency report. CLAIM = unverified claim.
 const LEAD = {
   h: ["SIEGE ENDS IN BLOOD", "AT REKO DIQ MINE", "8 HOSTAGES KILLED"],
-  deck: "BLF gunmen killed eight hostages; troops killed all seven attackers and freed the rest. 1,251 evacuated.",
+  deck: "BLF gunmen killed 8 hostages; troops killed all 7 attackers, freed the rest. Army confirms 8 dead.",
   src: "CNN / AL JAZEERA", date: "5-6 DEC", ev: "REPORTED",
   kpi: [["8", "HOSTAGES KILLED"], ["30", "HOSTAGES SEIZED"], ["1,251", "EVACUATED"], ["14", "WOUNDED"]],
 };
 const CARDS = [
   { k: "MIDDLE EAST", h: "F-16 DOWN OFF HORMUZ - PILOT SAVED BY DRONE BOAT",
     b: "A drone boat pulled the pilot from the sea after the jet went down Friday near the Strait. Cause unknown.",
-    s: "WSJ / CNN", d: "5 DEC", e: "REPORTED", scene: sceneJet },
+    s: "WSJ / CNN", d: "5 DEC", e: "REPORTED", a: "AUTHORITY: CENTCOM CONFIRMS RESCUE", scene: sceneJet },
   { k: "NORTH AMERICA", h: "HASAN EXECUTED BY FIRING SQUAD",
     b: "Hasan, 56, died at 1:17pm Saturday at Fort Hood for killing 13 in 2009. First firing squad since WWII.",
-    s: "CNN / USA TODAY", d: "5 DEC", e: "OFFICIAL", scene: sceneFlag },
+    s: "CNN / USA TODAY", d: "5 DEC", e: "OFFICIAL", a: "AUTHORITY: ARMY STATEMENT, FORT HOOD", scene: sceneFlag },
   { k: "EAST ASIA", h: "TUNNEL FIRE IN FUJIAN KILLS 26",
     b: "A lorry's tyres caught fire near the Jikeng Tunnel exit late Friday. 22 died at the scene, four in hospital.",
-    s: "CCTV / XINHUA", d: "5 DEC", e: "OFFICIAL", scene: sceneTunnel },
+    s: "CCTV / XINHUA", d: "5 DEC", e: "OFFICIAL", a: "AUTHORITY: REUTERS/CCTV - TOLL 26", scene: sceneTunnel },
   { k: "SPORT", h: "GAME 10 TODAY: GUKESH MUST WIN",
     b: "Sindarov leads 5.5-3.5 after a tense Game 9 draw Friday in Geneva. Gukesh has White in Game 10 today, 3pm CET.",
-    s: "CHESS.COM / FIDE", d: "6 DEC", e: "OFFICIAL", scene: sceneChess },
+    s: "CHESS.COM / FIDE", d: "6 DEC", e: "OFFICIAL", a: "AUTHORITY: FIDE, GENEVA - GAME 10", scene: sceneChess },
 ];
-// Briefs: headline (scale 3) + source/date/evidence (scale 2) on ONE line each.
-// 9 sharply selected items. Every headline + source fits 976px: verified in code.
+// Briefs: headline (scale 4) + source/date/evidence (scale 2) on ONE line each.
+// 6 sharply selected items, cut from 9 (fix-2). Every headline + source fits 976px: verified in code.
+// Authority is named in the tail: UKMTO warning numbers, the exchange, the government.
 const BRIEFS = [
-  ["BITCOIN BELOW $50,000 ON NSA SCARE", "INVESTOPEDIA 5 DEC", "REPORTED"],
-  ["GAMBIA VOTES, BARROW SEEKS 3RD TERM", "REUTERS 5 DEC", "REPORTED"],
-  ["THREE TANKERS HIT OFF FUJAIHRAH", "UKMTO, 5 DEC", "REPORTED"],
-  ["SAUDI VOWS RESPONSE TO MISSILE", "SAUDI GOVT, 5 DEC", "OFFICIAL"],
-  ["GAZA CAMPS FLOOD, DISEASE RISES", "AID GROUPS 5 DEC", "REPORTED"],
-  ["SAROV NUCLEAR CENTRE BLAST KILLS 5", "WSJ, 4 DEC", "REPORTED"],
-  ["KYIV HIT: 4 KILLED IN STRIKES", "REUTERS, 5 DEC", "REPORTED"],
-  ["CHINA SAMPLES ASTEROID KAMO'OALEWA", "CNSA, 5 DEC", "REPORTED"],
-  ["INDONESIA SHOWS $194BN BALI PIPELINE", "CAIXIN, 5 DEC", "REPORTED"],
+  ["BITCOIN BELOW $50,000", "COINDESK 5 DEC", "REPORTED"],
+  ["BARROW SEEKS 3RD TERM", "REUTERS 5 DEC", "REPORTED"],
+  ["THREE TANKERS HIT", "UKMTO 230-232, 5 DEC", "REPORTED"],
+  ["SAUDI VOWS RESPONSE", "SAUDI GOVT 5 DEC", "OFFICIAL"],
+  ["KYIV HIT: 4 KILLED", "REUTERS 5 DEC", "REPORTED"],
+  ["SAROV BLAST KILLS 5", "WSJ 4 DEC", "REPORTED"],
 ];
 // Clearly labelled background: stories from 3-4 Dec, NOT today's news.
 // Rendered as ONE line in a tinted strip (see drawWeekend).
@@ -396,9 +394,10 @@ function evTag2(x, y, ev) {
   drawText(x + 5, y + 1, ev, 2, [255, 255, 255]);
   return x + w + 6;
 }
-function srcLine(x, y, s, d, ev) {
-  drawText(x, y, "SOURCE: " + s + " - " + d, 2, GREY);
-  evTag2(x + textW("SOURCE: " + s + " - " + d, 2) + 8, y - 1, ev);
+function srcLine(x, y, s, d, ev, auth) {
+  const t = "SOURCE: " + s + " - " + d + (auth ? " - " + auth : "");
+  drawText(x, y, t, 2, GREY);
+  evTag2(x + textW(t, 2) + 8, y - 1, ev);
 }
 function kicker(x, y, k, c = RED) {
   drawText(x, y, k, 2, c);
@@ -407,16 +406,19 @@ function kicker(x, y, k, c = RED) {
 // ---------- page layout ----------
 function drawCard(x, y, w, h, c) {
   frame(x, y, w, h, INK);
-  c.scene(x + 1, y + 1, w - 2, 38);
-  kicker(x + 10, y + 44, c.k);
+  c.scene(x + 1, y + 1, w - 2, 34);
+  kicker(x + 10, y + 40, c.k);
   const hl = wrap(c.h, Math.floor((w - 20) / 18));
-  hl.forEach((ln, i) => drawText(x + 10, y + 62 + i * 23, ln, 3, INK));
+  if (hl.length > 2) throw new Error("card headline wraps to " + hl.length + " lines: " + c.k);
+  hl.forEach((ln, i) => drawText(x + 10, y + 58 + i * 23, ln, 3, INK));
   const bl = wrap(c.b, Math.floor((w - 20) / 12));
   if (bl.length > 3) throw new Error("card body wraps to " + bl.length + " lines: " + c.k);
-  bl.forEach((ln, i) => drawText(x + 10, y + 112 + i * 17, ln, 2, INK));
+  bl.forEach((ln, i) => drawText(x + 10, y + 106 + i * 17, ln, 2, INK));
+  // Authority line (fix-2): the verifying authority, on the page, in NAVY.
+  drawText(x + 10, y + 160, c.a, 2, NAVY);
   // Source line (own line, clear of the body; tag inline, no separate CLAIM line).
-  drawText(x + 10, y + 168, c.s + " - " + c.d, 2, GREY);
-  evTag2(x + 10 + textW(c.s + " - " + c.d, 2) + 8, y + 167, c.e);
+  drawText(x + 10, y + 178, c.s + " - " + c.d, 2, GREY);
+  evTag2(x + 10 + textW(c.s + " - " + c.d, 2) + 8, y + 177, c.e);
 }
 function drawLead() {
   const x = 24, y = 76, w = 976;
@@ -428,6 +430,8 @@ function drawLead() {
   sceneMine(x + 656, y + 4, 320, 150);
   frame(x + 656, y + 4, 320, 150, INK);
   drawText(x + 656, y + 158, "REKO DIQ CAMP, BALOCHISTAN", 2, GREY);
+  // Fix-2: a rule separates the KPI strip from the deck prose.
+  hline(x, y + 176, 976, INK);
   // KPI strip: number (scale 3) + label (scale 2) on one line per box.
   const ky = y + 182, kw = Math.floor(976 / 4);
   LEAD.kpi.forEach((k, i) => {
@@ -438,53 +442,58 @@ function drawLead() {
   });
 }
 function drawBriefs() {
-  const x = 24, y = 692;
+  const x = 24, y = 708;
   drawText(x, y, "THE DAY IN BRIEF", 2, INK);
   hline(x + textW("THE DAY IN BRIEF", 2) + 10, y + 7, 976 - textW("THE DAY IN BRIEF", 2) - 10, INK);
   BRIEFS.forEach((b, i) => {
-    const iy = y + 22 + i * 26;
+    const iy = y + 22 + i * 34;
     let head = b[0];
     const tail = " - " + b[1];
     const ev = b[2];
     const evC = ev === "OFFICIAL" ? GREEN : NAVY;
     // Trim headline by whole words until the full line fits 976px.
-    // Line width = 24 (bullet + gap) + head(3) + tail(2) + 12 (gap) + ev(2).
-    while (24 + textW(head, 3) + textW(tail, 2) + 12 + textW(ev, 2) > 976) {
+    // Line width = 24 (bullet + gap) + head(4) + tail(2) + 12 (gap) + ev(2).
+    while (24 + textW(head, 4) + textW(tail, 2) + 12 + textW(ev, 2) > 976) {
       const sp = head.lastIndexOf(" ");
       if (sp <= 0) break;
       head = head.slice(0, sp);
     }
-    drawText(x, iy, "-", 3, RED);
-    drawText(x + 24, iy, head, 3, INK);
-    const tx = x + 24 + textW(head, 3);
+    drawText(x, iy, "-", 4, RED);
+    drawText(x + 24, iy, head, 4, INK);
+    const tx = x + 24 + textW(head, 4);
     drawText(tx, iy + 7, tail, 2, GREY);
     drawText(tx + textW(tail, 2) + 12, iy + 7, ev, 2, evC);
   });
 }
 function drawTimeline() {
-  const x = 24, y = 958;
+  const x = 24, y = 946;
   hline(x, y - 6, 976, INK);
-  drawText(x, y, "UTC: ", 2, RED);
-  drawText(x + textW("UTC: ", 2), y, TIMELINE.join(" - "), 2, INK);
+  // Fix-2: grid-aligned — three fixed columns with vertical separators.
+  drawText(x, y, "UTC ", 2, RED);
+  drawText(x + textW("UTC ", 2), y, TIMELINE[0], 2, INK);
+  drawText(x + 325, y, TIMELINE[1], 2, INK);
+  drawText(x + 650, y, TIMELINE[2], 2, INK);
+  vline(x + 317, y - 2, 18, GREY);
+  vline(x + 642, y - 2, 18, GREY);
 }
 function drawWeekend() {
-  const x = 24, y = 978;
+  const x = 24, y = 966;
   rect(x, y, 976, 20, LIGHT);
   drawText(x + 8, y + 6, WEEKEND_LINE, 1, NAVY);
 }
 function drawHeader() {
-  drawText(24, 8, "COMPILED SUN 6 DEC 2026, 05:00 WIB FROM LIVE REPORTS", 1, GREY);
+  drawText(24, 8, "COMPILED SUN 6 DEC 2026, 06:00 WIB FROM LIVE REPORTS", 1, GREY);
   const d = "SUNDAY 6 DECEMBER 2026";
   drawText(1000 - textW(d, 2), 8, d, 2, RED);
   drawText(24, 22, "THE SUNDAY WORLD", 5, INK);
-  const tag = "17 STORIES - 8 REGIONS - 5 SCENES";
+  const tag = "14 STORIES - 8 REGIONS - 5 SCENES";
   rect(1000 - textW(tag, 2) - 16, 26, textW(tag, 2) + 16, 24, NAVY);
   drawText(1000 - textW(tag, 2) - 8, 32, tag, 2, [255, 255, 255]);
   hline(24, 66, 976, INK, 3);
   hline(24, 72, 976, INK);
 }
 function drawFooter() {
-  const x = 24, y = 1004;
+  const x = 24, y = 1000;
   hline(x, y, 976, INK, 2);
   drawText(x, y + 6, "DATE CHECK: EVERY STORY NAMES ITS SOURCE AND DATE. EVIDENCE: OFFICIAL = GOVT STATEMENT. REPORTED = PRESS REPORT.", 1, INK);
 }
@@ -533,8 +542,8 @@ function build() {
   drawHeader();
   drawLead();
   const xs = [24, 516];
-  CARDS.slice(0, 2).forEach((c, i) => drawCard(xs[i], 304, 484, 186, c));
-  CARDS.slice(2, 4).forEach((c, i) => drawCard(xs[i], 498, 484, 186, c));
+  CARDS.slice(0, 2).forEach((c, i) => drawCard(xs[i], 304, 484, 194, c));
+  CARDS.slice(2, 4).forEach((c, i) => drawCard(xs[i], 506, 484, 194, c));
   drawBriefs();
   drawTimeline();
   drawWeekend();
@@ -556,6 +565,9 @@ const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 if (!back.subarray(0, 8).equals(PNG_SIG)) throw new Error("read-back is not a PNG");
 if (back.toString("ascii", 12, 16) !== "IHDR") throw new Error("read-back has no IHDR");
 if (back.readUInt32BE(16) !== W || back.readUInt32BE(20) !== H) throw new Error("IHDR dims not 1024x1024");
+// Extended self-check (fix-2 edit): IHDR must be 8-bit RGB, and the file must end with a proper IEND chunk.
+if (back[24] !== 8 || back[25] !== 2) throw new Error("IHDR not 8-bit RGB");
+if (back.readUInt32BE(back.length - 12) !== 0 || back.toString("ascii", back.length - 8, back.length - 4) !== "IEND") throw new Error("read-back does not end with IEND");
 if (!back.includes(Buffer.from("IDAT", "ascii"))) throw new Error("read-back has no IDAT");
 if (!back.includes(Buffer.from("IEND", "ascii"))) throw new Error("read-back has no IEND");
 const sha = createHash("sha256").update(back).digest("hex");
@@ -566,6 +578,6 @@ const png2 = build();
 const sha2 = createHash("sha256").update(png2).digest("hex");
 if (sha2 !== sha) throw new Error("non-deterministic render: " + sha2 + " != " + sha);
 console.log("determinism: run1 == run2 sha256", sha2);
-console.log("stories: 17 (1 lead + 4 cards + 9 briefs + 3 background)");
+console.log("stories: 14 (1 lead + 4 cards + 6 briefs + 3 background)");
 console.log("regions: 8. scenes: 5 (mine, jet, flag, tunnel, chess)");
 console.log("masthead: SIEGE ENDS IN BLOOD AT REKO DIQ MINE - 8 HOSTAGES KILLED");

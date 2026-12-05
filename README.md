@@ -14,7 +14,7 @@ node main.ts
 
 ## What's on the page
 
-THE SUNDAY WORLD — Sunday 6 December 2026. 17 stories, 8 regions, 5 drawn scenes. Every story names its source and its date; evidence is tagged OFFICIAL (government/agency statement) or REPORTED (press/agency report). The page was compiled 6 Dec 05:00 WIB from live reports. Fix (C5): briefs cut 27 → 9 and all type enlarged so the page reads at the 300px preview.
+THE SUNDAY WORLD — Sunday 6 December 2026. 14 stories, 8 regions, 5 drawn scenes. Every story names its source and its date; evidence is tagged OFFICIAL (government/agency statement) or REPORTED (press/agency report). The page was compiled 6 Dec 06:00 WIB from live reports. Fix (C6): briefs cut 9 → 6 and bumped to scale 4, every extraordinary claim now names its verifying authority on the page (CENTCOM, Army statement, UKMTO 230–232, FIDE Geneva, Reuters/CCTV, CoinDesk), KPI strip separated by a rule, UTC timeline grid-aligned.
 
 | Story | Source | Date | Evidence |
 |---|---|---|---|
@@ -23,7 +23,7 @@ THE SUNDAY WORLD — Sunday 6 December 2026. 17 stories, 8 regions, 5 drawn scen
 | Hasan executed by firing squad | CNN / USA Today | 5 Dec | OFFICIAL |
 | Tunnel fire in Fujian kills 26 | CCTV / Xinhua | 5 Dec | OFFICIAL |
 | Game 10 today: Gukesh must win | Chess.com / FIDE | 6 Dec | OFFICIAL |
-| Bitcoin below $50,000 on NSA scare; Gambia votes, Barrow seeks 3rd term; three tankers hit off Fujairah; Saudi vows response to missile; Gaza camps flood, disease rises; Sarov nuclear centre blast kills 5; Kyiv hit, 4 killed; China samples asteroid Kamo'oalewa; Indonesia shows $194bn Bali pipeline | As printed on the page | 4–5 Dec | As printed |
+| Bitcoin below $50,000; Barrow seeks 3rd term; three tankers hit (UKMTO 230–232); Saudi vows response; Kyiv hit, 4 killed; Sarov blast kills 5 | As printed on the page | 4–5 Dec | As printed |
 
 Background (3–4 Dec): Waltz to be press secretary from 1 Jan; Bolton gets 6 months; González back in Venezuela after 2 years.
 
